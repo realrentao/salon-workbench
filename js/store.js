@@ -36,7 +36,7 @@
   }
   function defaultState() {
     return {
-      version: 1, name: '涛哥', createdAt: Date.now(),
+      version: 2, name: '', createdAt: Date.now(),
       settings: { dailyGoal: 20, reminderOn: false, reminderTime: '20:00', autoNext: true, rate: 1, loop: false, zhVoice: 'f' },
       checkins: {}, activity: {}, modules: {}, wrong: {}, history: [],
       daily: { date: '', best: 0, attempts: 0 },
@@ -48,6 +48,12 @@
     const base = defaultState();
     if (!raw || typeof raw !== 'object') return base;
     const st = { ...base, ...raw };
+    // v1 → v2：称呼默认留白。旧版默认值「涛哥」、空输入兜底的「同学」都视为未填写，升级时清空
+    if ((Number(raw.version) || 1) < 2) {
+      if (st.name === '涛哥' || st.name === '同学') st.name = '';
+      st.version = 2;
+    }
+    st.name = typeof st.name === 'string' ? st.name.trim().slice(0, 16) : '';
     st.settings = { ...base.settings, ...(raw.settings || {}) };
     st.checkins = raw.checkins || {};
     st.activity = raw.activity || {};
@@ -404,7 +410,7 @@
 
     /* ---------------- settings / export / import ---------------- */
     updateSettings(patch) { Object.assign(this.state.settings, patch); this.save(); },
-    setName(name) { this.state.name = (name || '').trim().slice(0, 16) || '同学'; this.save(); },
+    setName(name) { this.state.name = (name || '').trim().slice(0, 16); this.save(); },
     exportData() {
       return JSON.stringify({ app: 'yijiang-salon-it', exportedAt: new Date().toISOString(), state: this.state }, null, 2);
     },
@@ -425,7 +431,6 @@
     buildDemo() {
       const st = defaultState();
       const today = DU.key();
-      st.name = '涛哥';
       st.settings.reminderOn = true; st.settings.reminderTime = '20:00';
       st.daily = { date: today, best: 88, attempts: 1 };
       const dayPlan = [

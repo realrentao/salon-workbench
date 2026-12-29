@@ -394,6 +394,7 @@
     const wrongN = Store.wrongList().length;
     const streakNow = st.current;
     const greeting = DU.greeting();
+    const uname = (Store.state.name || '').trim();
     const date = DU.parse(Store.today());
     const weeksCN = ['日', '一', '二', '三', '四', '五', '六'][date.getDay()];
 
@@ -401,7 +402,7 @@
     ${reminderBannerHTML()}
     <div class="greeting">
       <div>
-        <h2><em>${greeting},</em>${esc(Store.state.name || '同学')} 👋</h2>
+        <h2><em>${greeting}${uname ? ',' : ''}</em>${uname ? esc(uname) + ' ' : ''}👋</h2>
         <p>${date.getMonth() + 1} 月 ${date.getDate()} 日，星期${weeksCN} · ${checked ? '今天已打卡，保持这个节奏。' : '今天也把意大利语说顺一点。'}</p>
       </div>
       <div class="greeting-meta">
@@ -1131,7 +1132,7 @@
         <section class="card set-card">
           <h3>${ICON('target')} 学习目标与打卡提醒</h3>
           <p class="set-desc">目标不是用来制造焦虑的，而是给你一个清楚的“今天可以收工了”的信号。</p>
-          <div class="set-row"><div><div class="sr-label">怎么称呼你</div><div class="sr-sub">显示在首页问候语里</div></div><input class="set-input" id="nameInput" type="text" maxlength="16" value="${esc(Store.state.name)}" style="width:130px" aria-label="你的称呼"></div>
+          <div class="set-row"><div><div class="sr-label">怎么称呼你</div><div class="sr-sub">显示在首页问候语里，留空则不显示</div></div><input class="set-input" id="nameInput" type="text" maxlength="16" value="${esc(Store.state.name)}" placeholder="可留空" style="width:130px" aria-label="你的称呼"></div>
           <div class="set-row"><div><div class="sr-label">每日学习目标</div><div class="sr-sub">首页与学习记录里的分钟目标</div></div><select class="set-select" data-setting="dailyGoal" aria-label="每日学习目标">${[10, 15, 20, 30, 45, 60].map(n => `<option value="${n}" ${s.dailyGoal === n ? 'selected' : ''}>${n} 分钟</option>`).join('')}</select></div>
           <div class="set-row"><div><div class="sr-label">每日打卡提醒</div><div class="sr-sub">到点后站内横幅提醒；浏览器允许时也可发桌面通知</div></div><label class="switch"><input type="checkbox" data-setting="reminderOn" ${s.reminderOn ? 'checked' : ''} aria-label="开启每日提醒"><span class="slider"></span></label></div>
           <div class="set-row"><div><div class="sr-label">提醒时间</div><div class="sr-sub">建议设在固定下班后或睡前</div></div><input class="set-input" type="time" data-setting="reminderTime" value="${esc(s.reminderTime || '20:00')}" aria-label="提醒时间"></div>
@@ -1431,11 +1432,11 @@
     document.addEventListener('input', (e) => {
       if (e.target.id === 'modFilterSearch') { state.filters.q = e.target.value; paintModuleGridKeepFocus(); }
       if (e.target.id === 'globalSearch') runGlobalSearch(e.target.value);
+      if (e.target.id === 'nameInput') { Store.setName(e.target.value); return; }
     });
     document.addEventListener('change', (e) => {
       const t = e.target;
       if (t.id === 'filterTheme') { state.filters.theme = t.value; paintModuleGrid(); return; }
-      if (t.id === 'nameInput') { Store.setName(t.value); updateChrome(); return; }
       if (t.id === 'importFile') {
         const file = t.files && t.files[0]; if (!file) return;
         const reader = new FileReader();
