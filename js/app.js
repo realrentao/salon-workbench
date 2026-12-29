@@ -1,5 +1,5 @@
 /* ==========================================================================
-   意匠课堂 — application views, routing and interactions
+   唯意课堂 — application views, routing and interactions
    ========================================================================== */
 (function () {
   const C = window.CURRICULUM;
@@ -232,7 +232,7 @@
     return `<div class="reminder-banner">${ICON('bell')}<span>今日学习提醒：还差一次打卡，花 10 分钟复习几个表达吧。</span><button class="btn btn-sm btn-soft" data-action="checkin">现在打卡</button><button class="btn btn-sm btn-ghost" data-action="dismiss-reminder">稍后</button></div>`;
   }
   function sendReminderNotification(test = false) {
-    const title = '意匠课堂 · 今日学习提醒';
+    const title = '唯意课堂 · 今日学习提醒';
     const body = test ? '通知已开启，之后每天这个时间会提醒你学意大利语。' : '今天的职业意大利语还没打卡，花 10 分钟复习一组表达吧。';
     try {
       if ('Notification' in window && Notification.permission === 'granted') {
@@ -279,8 +279,8 @@
     const time = (Store.state.settings.reminderTime || '20:00').replace(':', '');
     const d = new Date(); const pad = DU.pad;
     const dt = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${time}00`;
-    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Yijiang Salon Italiano//Study Reminder//CN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', `UID:yijiang-${Date.now()}@local`, `DTSTAMP:${dt}`, `DTSTART:${dt}`, 'RRULE:FREQ=DAILY', 'SUMMARY:意匠课堂 · 职业意大利语学习', 'DESCRIPTION:打开工作台，完成 10 分钟学习并打卡。', 'BEGIN:VALARM', 'TRIGGER:-PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:意匠课堂学习提醒', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
-    downloadFile('yijiang-reminder.ics', ics, 'text/calendar');
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Weiyi Salon Italiano//Study Reminder//CN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', `UID:yijiang-${Date.now()}@local`, `DTSTAMP:${dt}`, `DTSTART:${dt}`, 'RRULE:FREQ=DAILY', 'SUMMARY:唯意课堂 · 职业意大利语学习', 'DESCRIPTION:打开工作台，完成 10 分钟学习并打卡。', 'BEGIN:VALARM', 'TRIGGER:-PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:唯意课堂学习提醒', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    downloadFile('weiyi-reminder.ics', ics, 'text/calendar');
     toast('已下载日历提醒，导入手机日历即可每天重复', 'check');
   }
 
@@ -1371,7 +1371,7 @@
       case 'request-notify': requestNotify().then(() => { if (state.route.name === 'settings') render({ animate: false }); }); break;
       case 'test-reminder': { const ok = sendReminderNotification(true); toast(ok ? '已发送桌面测试通知' : '测试提醒：到点啦，今天还没打卡哦（站内提醒无需权限）', 'flame'); break; }
       case 'download-ics': downloadICS(); break;
-      case 'export-data': { downloadFile(`意匠课堂-学习数据-${Store.today()}.json`, Store.exportData()); toast('学习数据已导出', 'check'); break; }
+      case 'export-data': { downloadFile(`唯意课堂-学习数据-${Store.today()}.json`, Store.exportData()); toast('学习数据已导出', 'check'); break; }
       case 'import-data': { const f = $('#importFile'); if (f) { f.value = ''; f.click(); } break; }
       case 'reset-data': {
         confirmModal({ title: '重置全部学习进度？', text: '这会清空打卡记录、词汇掌握、对话跟读、小测成绩、错题本和所有设置，且无法恢复。建议先导出备份。', confirmText: '确认重置', danger: true, icon: 'trash', onConfirm: () => { cancelRecording(); state.recordings = {}; state.hideZh.clear(); state.expandedSections.clear(); state.taskSteps = {}; Quiz.reset(); Player.stop(); Store.resetAll(); toast('已重置，一切从今天重新开始', 'info'); navigate('#/home'); render({ animate: true }); } });
